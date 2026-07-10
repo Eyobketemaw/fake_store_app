@@ -1,0 +1,31 @@
+name: fake_store_app
+description: A simple e-commerce app using Fake Store API
+
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.10.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Core Packages
+  http: ^1.2.2
+  provider: ^6.1.2
+  cached_network_image: ^3.4.1
+  
+  # UI & Navigation
+  icons_plus: ^5.0.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/images/
