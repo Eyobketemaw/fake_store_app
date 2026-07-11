@@ -1,74 +1,150 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../core/api_service.dart';
+import '../cart/cart_provider.dart';
 
-class ProductDetailScreen extends StatelessWidget {
-  final dynamic product;   // The product data from API
+class ProductDetailScreen extends StatefulWidget {
+  final String asin;
 
-  const ProductDetailScreen({super.key, required this.product});
+  const ProductDetailScreen({super.key, required this.asin});
+
+  @override
+  State<ProductDetailScreen> createState() => _ProductDetailScreenState();
+}
+
+class _ProductDetailScreenState extends State<ProductDetailScreen> {
+  final ApiService _apiService = ApiService();
+  dynamic product;
+  bool isLoading = true;
+  String errorMessage = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadProductDetails();
+  }
+
+  Future<void> _loadProductDetails() async {
+    try {
+      final data = await _apiService.getProductDetails(widget.asin);
+      setState(() {
+        product = data?['data'];
+        isLoading = false;
+      });
+    } catch (e) {
+      setState(() {
+        errorMessage = 'Failed to load details';
+        isLoading = false;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    if (isLoading) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+
+    if (errorMessage.isNotEmpty || product == null) {
+      return Scaffold(body: Center(child: Text(errorMessage)));
+    }
+
     return Scaffold(
       appBar: AppBar(
-        title: Text(product['product_title']?.substring(0, 30) ?? 'Product Details'),
+        title: const Text('TechStore'),
+        backgroundColor: Colors.white,
+        foregroundColor: Colors.black,
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Product Image
-            Center(
-              child: Image.network(
-                product['product_photo'] ?? '',
-                height: 300,
-                fit: BoxFit.contain,
-                errorBuilder: (_, __, ___) => const Icon(Icons.image_not_supported, size: 100),
-              ),
-            ),
-            const SizedBox(height: 20),
-
-            // Title
-            Text(
-              product['product_title'] ?? 'No Title',
-              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 10),
-
-            // Price
-            Text(
-              '\$${product['product_price'] ?? 'N/A'}',
-              style: const TextStyle(fontSize: 24, color: Colors.green, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 15),
-
-            // Rating
-            Row(
-              children: [
-                const Icon(Icons.star, color: Colors.amber),
-                Text(' ${product['product_star_rating'] ?? 'N/A'} '),
-                Text('(${product['product_num_ratings'] ?? 0} reviews)'),
-              ],
-            ),
-            const SizedBox(height: 20),
-
-            // Description
-            const Text('Description:', style: TextStyle(fontWeight: FontWeight.bold)),
-            Text(product['product_description'] ?? 'No description available'),
-            const SizedBox(height: 30),
-
-            // Buy Button (placeholder)
-            SizedBox(
+            Image.network(
+              product['product_photo'] ?? '',
+              height: 300,
               width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Added to Cart (Demo)')),
-                  );
-                },
-                child: const Text('Add to Cart'),
+              fit: BoxFit.contain,
+            ),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    product['product_title'] ?? '',
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      ...List.generate(5, (index) {
+                        double rating =
+                            double.tryParse(
+                              product['product_star_rating']?.toString() ?? '0',
+                            ) ??
+                            0;
+                        return Icon(
+                          index < rating.floor()
+                              ? Icons.star
+                              : Icons.star_border,
+                          color: Colors.amber,
+                        );
+                      }),
+                      const SizedBox(width: 8),
+                      Text(
+                        '${product['product_star_rating'] ?? '0.0'} (${product['product_num_ratings'] ?? 0})',
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    '\$${product['product_price'] ?? '0.00'}',
+                    style: const TextStyle(
+                      fontSize: 26,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.green,
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  Text(product['product_description'] ?? 'No description'),
+                ],
               ),
             ),
           ],
+        ),
+      ),
+      bottomNavigationBar: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: ElevatedButton.icon(
+          onPressed: () {
+            Provider.of<CartProvider>(
+              context,
+              listen: false,
+            ).addToCart(product);
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('Added to Cart ✓'),
+                backgroundColor: Colors.green,
+              ),
+            );
+          },
+          icon: const Icon(Icons.shopping_cart, size: 28),
+          label: const Text(
+            'ADD TO CART',
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          ),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: const Color(0xFF00BFFF), // Bright blue
+            foregroundColor: Colors.white,
+            padding: const EdgeInsets.symmetric(vertical: 18),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(50), // Pill shape
+            ),
+            elevation: 4,
+          ),
         ),
       ),
     );
