@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "594704285225",
+    "project_id": "eyobs-techstore",
+    "storage_bucket": "eyobs-techstore.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:594704285225:android:9ec926586c4a198da3a638",
+        "android_client_info": {
+          "package_name": "com.example.my_first_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyArrRAU9BKFOZq6c0sZ4Bc4rmEwlYnKKeg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
