@@ -118,33 +118,56 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       ),
       bottomNavigationBar: Padding(
         padding: const EdgeInsets.all(16.0),
-        child: ElevatedButton.icon(
-          onPressed: () {
-            Provider.of<CartProvider>(
-              context,
-              listen: false,
-            ).addToCart(product);
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Added to Cart ✓'),
-                backgroundColor: Colors.green,
+        child: Row(
+          children: [
+            // Add to Cart Button
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: () {
+                  Provider.of<CartProvider>(
+                    context,
+                    listen: false,
+                  ).addToCart(product);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Added to Cart')),
+                  );
+                },
+                icon: const Icon(Icons.shopping_cart),
+                label: const Text('Add to Cart'),
+                style: OutlinedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
               ),
-            );
-          },
-          icon: const Icon(Icons.shopping_cart, size: 28),
-          label: const Text(
-            'ADD TO CART',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-          ),
-          style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF00BFFF), // Bright blue
-            foregroundColor: Colors.white,
-            padding: const EdgeInsets.symmetric(vertical: 18),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(50), // Pill shape
             ),
-            elevation: 4,
-          ),
+            const SizedBox(width: 12),
+            // Buy Now Button
+            Expanded(
+              child: ElevatedButton.icon(
+                onPressed: () {
+                  // TODO: Go to Checkout
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Proceeding to Buy'),
+                      backgroundColor: Colors.green,
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.payment),
+                label: const Text('Buy Now'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.green,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

@@ -4,6 +4,7 @@ import '../../core/api_service.dart';
 import '../product/product_detail_screen.dart';
 import '../cart/cart_screen.dart';
 import '../cart/cart_provider.dart';
+import '../profile/profile_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -18,11 +19,10 @@ class _HomeScreenState extends State<HomeScreen> {
   bool isLoading = false;
   String errorMessage = '';
   String selectedCategory = 'All Products';
+  int _currentIndex = 0;
 
   Future<void> _searchProducts(String query) async {
-    if (query.trim().isEmpty) {
-      query = "wireless earbuds";
-    }
+    if (query.trim().isEmpty) query = "wireless earbuds";
     setState(() => isLoading = true);
     try {
       final result = await _apiService.searchProducts(query: query.trim());
@@ -66,11 +66,7 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         leading: IconButton(
           icon: const Icon(Icons.menu, color: Colors.black),
-          onPressed: () {
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(const SnackBar(content: Text('Menu clicked')));
-          },
+          onPressed: () {},
         ),
         title: const Text(
           'TechStore',
@@ -115,7 +111,6 @@ class _HomeScreenState extends State<HomeScreen> {
                             color: Colors.white,
                             fontSize: 10,
                           ),
-                          textAlign: TextAlign.center,
                         ),
                       ),
                     ),
@@ -127,7 +122,6 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       body: Column(
         children: [
-          // Search Bar
           Padding(
             padding: const EdgeInsets.all(12.0),
             child: TextField(
@@ -143,8 +137,6 @@ class _HomeScreenState extends State<HomeScreen> {
               onSubmitted: (value) => _searchProducts(value),
             ),
           ),
-
-          // Category Chips
           Container(
             height: 50,
             color: Colors.grey[100],
@@ -159,7 +151,6 @@ class _HomeScreenState extends State<HomeScreen> {
               ],
             ),
           ),
-
           Expanded(
             child: isLoading
                 ? const Center(child: CircularProgressIndicator())
@@ -265,9 +256,19 @@ class _HomeScreenState extends State<HomeScreen> {
         ],
       ),
       bottomNavigationBar: BottomNavigationBar(
-        currentIndex: 0,
+        currentIndex: _currentIndex,
         selectedItemColor: Colors.blue,
         unselectedItemColor: Colors.grey,
+        onTap: (index) {
+          if (index == 3) {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const ProfileScreen()),
+            );
+          } else {
+            setState(() => _currentIndex = index);
+          }
+        },
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
           BottomNavigationBarItem(
